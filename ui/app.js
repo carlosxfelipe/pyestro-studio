@@ -176,12 +176,79 @@ async function closeEnvDialog(save) {
   showToast("Environment settings updated");
 }
 
+let lastToastDetail = "";
+
+function hideToast() {
+  const el = document.getElementById("adw-toast");
+  if (!el) return;
+  clearTimeout(toastTimer);
+  el.classList.remove("visible");
+}
+
 function showToast(msg) {
   const el = document.getElementById("adw-toast");
-  el.textContent = msg;
+  const textEl = document.getElementById("adw-toast-text");
+  const actionEl = document.getElementById("adw-toast-action");
+  const closeEl = document.getElementById("adw-toast-close");
+  const full = String(msg || "").trim();
+  const isLong = full.length > 84 || full.includes("\n");
+
+  lastToastDetail = full;
+  if (isLong) {
+    const firstLine = full.split(/\r?\n/)[0].trim();
+    textEl.textContent =
+      firstLine.length > 84 ? firstLine.slice(0, 81) + "…" : firstLine;
+    actionEl.classList.remove("hidden");
+    closeEl.classList.remove("hidden");
+  } else {
+    textEl.textContent = full;
+    actionEl.classList.add("hidden");
+    closeEl.classList.add("hidden");
+  }
+
   el.classList.add("visible");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("visible"), 3000);
+  toastTimer = setTimeout(
+    () => el.classList.remove("visible"),
+    isLong ? 6000 : 3000,
+  );
+}
+
+function openToastErrorDetails() {
+  hideToast();
+  if (!lastToastDetail) return;
+  openErrorDialog(lastToastDetail);
+}
+
+function openErrorDialog(detail, title = "Error Details") {
+  const backdrop = document.getElementById("error-dialog-backdrop");
+  const titleEl = document.getElementById("error-dialog-title");
+  const detailEl = document.getElementById("error-dialog-detail");
+  if (!backdrop || !titleEl || !detailEl) return;
+  titleEl.textContent = title;
+  detailEl.textContent = String(detail || "");
+  backdrop.classList.remove("hidden");
+}
+
+function closeErrorDialog() {
+  const backdrop = document.getElementById("error-dialog-backdrop");
+  if (backdrop) backdrop.classList.add("hidden");
+}
+
+async function copyErrorDialogDetail() {
+  const detailEl = document.getElementById("error-dialog-detail");
+  const text = detailEl ? detailEl.textContent : "";
+  if (!text) return;
+  try {
+    if (window.api_copy_text) {
+      await window.api_copy_text(text);
+    } else if (navigator.clipboard) {
+      await navigator.clipboard.writeText(text);
+    }
+    showToast("Error copied to clipboard");
+  } catch (err) {
+    showToast("Failed to copy error: " + err);
+  }
 }
 
 function escapeHTML(str) {

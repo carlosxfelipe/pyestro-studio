@@ -1093,11 +1093,55 @@
     </div>
 
     <div
-      class="adw-toast"
-      id="adw-toast"
-      role="status"
-      aria-live="polite"
-    ></div>
+      class="adw-dialog-backdrop hidden"
+      id="error-dialog-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="error-dialog-title"
+      onclick="if (event.target === this) closeErrorDialog();"
+    >
+      <div class="adw-alert-dialog error-dialog">
+        <h2 class="adw-dialog-title" id="error-dialog-title">Error Details</h2>
+        <pre class="error-dialog-detail" id="error-dialog-detail"></pre>
+        <div class="env-dialog-actions">
+          <button
+            type="button"
+            class="adw-btn"
+            onclick="copyErrorDialogDetail()"
+          >
+            Copy Error
+          </button>
+          <button
+            type="button"
+            class="adw-btn adw-btn-primary"
+            onclick="closeErrorDialog()"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="adw-toast" id="adw-toast" role="status" aria-live="polite">
+      <span class="adw-toast-text" id="adw-toast-text"></span>
+      <button
+        type="button"
+        class="adw-toast-action hidden"
+        id="adw-toast-action"
+        onclick="openToastErrorDetails()"
+      >
+        Details
+      </button>
+      <button
+        type="button"
+        class="adw-toast-close hidden"
+        id="adw-toast-close"
+        aria-label="Dismiss"
+        onclick="hideToast()"
+      >
+        ×
+      </button>
+    </div>
     <script src="app.js"></script>
   </body>
 </html>

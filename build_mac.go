@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 )
 
@@ -96,7 +97,41 @@ func main() {
 	}
 
 	_ = os.WriteFile(filepath.Join(contentsDir, "PkgInfo"), []byte("APPL????"), 0644)
+
+	if _, err := exec.LookPath("codesign"); err == nil {
+		fmt.Println("🔏 Applying ad-hoc codesign...")
+		signCmd := exec.Command("codesign", "--force", "--deep", "--sign", "-", appBundle)
+		if out, err := signCmd.CombinedOutput(); err != nil {
+			fatalf("codesign failed: %s (%v)", string(out), err)
+		}
+	}
+
+	dmgName := fmt.Sprintf("%s-%s-darwin-%s.dmg", strings.ReplaceAll(appName, " ", "-"), version, runtime.GOARCH)
+	_ = os.Remove(dmgName)
+
+	stagingDir, err := os.MkdirTemp("", "pyestro-studio-dmg-*")
+	if err != nil {
+		fatalf("failed to create dmg staging directory: %v", err)
+	}
+	defer os.RemoveAll(stagingDir)
+
+	stagedApp := filepath.Join(stagingDir, appBundle)
+	copyCmd := exec.Command("ditto", appBundle, stagedApp)
+	if out, err := copyCmd.CombinedOutput(); err != nil {
+		fatalf("failed to stage app bundle: %s (%v)", string(out), err)
+	}
+	if err := os.Symlink("/Applications", filepath.Join(stagingDir, "Applications")); err != nil {
+		fatalf("failed to create Applications symlink: %v", err)
+	}
+
+	fmt.Printf("💿 Creating release disk image: %s\n", dmgName)
+	dmgCmd := exec.Command("hdiutil", "create", "-volname", appName, "-srcfolder", stagingDir, "-ov", "-format", "UDZO", dmgName)
+	if out, err := dmgCmd.CombinedOutput(); err != nil {
+		fatalf("hdiutil create failed: %s (%v)", string(out), err)
+	}
+
 	fmt.Printf("✅ Successfully generated: %s\n", appBundle)
+	fmt.Printf("✅ Successfully packaged: %s\n", dmgName)
 }
 
 func fatalf(format string, args ...any) {
