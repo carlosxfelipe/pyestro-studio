@@ -28,6 +28,22 @@ import (
 //go:embed all:ui assets/icon.png
 var embeddedAssets embed.FS
 
+//go:embed VERSION
+var embeddedVersion string
+
+// appVersion can be overridden at link time via -ldflags "-X main.appVersion=...".
+var appVersion string
+
+func resolveAppVersion() string {
+	if v := strings.TrimSpace(appVersion); v != "" {
+		return v
+	}
+	if v := strings.TrimSpace(embeddedVersion); v != "" {
+		return v
+	}
+	return "0.0.0-dev"
+}
+
 func init() {
 	runtime.LockOSThread()
 }
@@ -38,6 +54,11 @@ type AppAPI struct {
 	mgr     *studio.Manager
 	events  *glaze.Events
 	store   *store.Store
+}
+
+// AppVersion returns the centralized Pyestro Studio package version.
+func (a *AppAPI) AppVersion() string {
+	return resolveAppVersion()
 }
 
 // SystemInfo detects host tools (uv, adb, pyestro, pyestro-web) and ADB devices.

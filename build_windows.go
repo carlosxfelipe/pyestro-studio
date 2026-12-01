@@ -23,9 +23,22 @@ import (
 
 const (
 	appName     = "Pyestro Studio"
-	version     = "0.1.0"
 	description = "Maestro-compatible visual inspector & YAML runner for Pyestro and Pyestro Web."
 )
+
+var version = readVersion()
+
+func readVersion() string {
+	raw, err := os.ReadFile("VERSION")
+	if err != nil {
+		fatalf("failed to read VERSION file: %v", err)
+	}
+	v := strings.TrimSpace(string(raw))
+	if v == "" {
+		fatalf("VERSION file is empty")
+	}
+	return v
+}
 
 func main() {
 	defaultArch := "amd64"

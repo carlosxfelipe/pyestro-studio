@@ -14,13 +14,25 @@ import (
 	"strings"
 )
 
+func readVersion() string {
+	raw, err := os.ReadFile("VERSION")
+	if err != nil {
+		fatalf("failed to read VERSION file: %v", err)
+	}
+	v := strings.TrimSpace(string(raw))
+	if v == "" {
+		fatalf("VERSION file is empty")
+	}
+	return v
+}
+
 func main() {
 	keepAppDir := flag.Bool("keep-appdir", false, "Keep temporary AppDir directory after packaging")
 	flag.Parse()
 
 	appName := "Pyestro Studio"
 	execName := "pyestro-studio"
-	version := "0.1.0"
+	version := readVersion()
 	description := "Maestro-compatible visual inspector & YAML runner for Pyestro and Pyestro Web."
 	categories := "Development;Utility;"
 

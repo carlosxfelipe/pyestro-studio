@@ -61,6 +61,29 @@ func TestServeAsset(t *testing.T) {
 	}
 }
 
+func TestAppVersion(t *testing.T) {
+	raw, err := os.ReadFile("VERSION")
+	if err != nil {
+		t.Fatalf("read VERSION file: %v", err)
+	}
+	want := strings.TrimSpace(string(raw))
+	if want == "" {
+		t.Fatal("VERSION file should not be empty")
+	}
+
+	api := &AppAPI{}
+	if got := api.AppVersion(); got != want {
+		t.Errorf("AppVersion() = %q, want %q", got, want)
+	}
+
+	prev := appVersion
+	appVersion = "9.9.9-test"
+	t.Cleanup(func() { appVersion = prev })
+	if got := api.AppVersion(); got != "9.9.9-test" {
+		t.Errorf("AppVersion() with ldflags override = %q, want %q", got, "9.9.9-test")
+	}
+}
+
 func TestAppAPISystemInfo(t *testing.T) {
 	api := &AppAPI{
 		mgr: studio.NewManager(nil),

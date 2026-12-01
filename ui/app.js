@@ -451,6 +451,24 @@ function renderSystemInfo(info) {
   updateStudioEnvBanner();
 }
 
+async function loadAppVersion() {
+  if (!window.api_app_version) return;
+  try {
+    const raw = String((await window.api_app_version()) || "").trim();
+    if (!raw) return;
+    const label = raw.startsWith("v") ? raw : `v${raw}`;
+    for (const id of ["header-app-version", "about-app-version"]) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.textContent = label;
+        el.classList.remove("hidden");
+      }
+    }
+  } catch {
+    // Non-fatal if version cannot be read
+  }
+}
+
 async function refreshSystemInfo() {
   try {
     const info = await window.api_system_info();
@@ -1401,6 +1419,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     }
   });
 
+  await loadAppVersion();
   await refreshSystemInfo();
   await loadEnvConfigForCurrentFlow();
   initTooltips();

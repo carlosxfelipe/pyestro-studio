@@ -7,12 +7,25 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 )
+
+func readVersion() string {
+	raw, err := os.ReadFile("VERSION")
+	if err != nil {
+		fatalf("failed to read VERSION file: %v", err)
+	}
+	v := strings.TrimSpace(string(raw))
+	if v == "" {
+		fatalf("VERSION file is empty")
+	}
+	return v
+}
 
 func main() {
 	appName := "Pyestro Studio"
 	bundleID := "com.carlosxfelipe.pyestro-studio"
-	version := "0.1.0"
+	version := readVersion()
 
 	appBundle := appName + ".app"
 	contentsDir := filepath.Join(appBundle, "Contents")

@@ -238,6 +238,14 @@ input[type="checkbox"]:focus-visible {
   display: block;
 }
 
+.header-brand-version {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--dim-color);
+  letter-spacing: -0.01em;
+}
+
 .adw-view-switcher {
   display: inline-flex;
   align-items: center;
@@ -1310,6 +1318,19 @@ input[type="checkbox"]:focus-visible {
   margin: 4px 0 0;
   font-size: 20px;
   font-weight: 800;
+}
+
+.about-version {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--accent-color);
+  background: rgba(53, 132, 228, 0.14);
+  border-radius: 999px;
+  padding: 3px 12px;
 }
 
 .about-desc {
